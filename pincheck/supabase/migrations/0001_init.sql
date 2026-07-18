@@ -1,4 +1,4 @@
--- Xeniam Field Check-In: schema, haversine trigger, RLS.
+-- PinCheck: schema, haversine trigger, RLS.
 -- Trust model: visits are append-only and the server computes distance_m/flagged
 -- itself so a compromised client can't lie about how far off the pin it was.
 

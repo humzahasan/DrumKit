@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
+import { ORG_NAME } from '../lib/branding'
 
 export default function Login() {
   const { session, profile, loading, signIn } = useAuth()
@@ -26,7 +27,7 @@ export default function Login() {
     <div className="flex h-full min-h-svh items-center justify-center bg-slate-950 px-4">
       <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-2xl bg-slate-900 p-6 shadow-xl">
         <div className="text-center">
-          <h1 className="text-xl font-semibold text-white">Xeniam Field Check-In</h1>
+          <h1 className="text-xl font-semibold text-white">{ORG_NAME}</h1>
           <p className="mt-1 text-sm text-slate-400">Sign in with the login your admin gave you</p>
         </div>
         <div className="space-y-2">
@@ -34,7 +35,7 @@ export default function Login() {
             type="email"
             required
             autoComplete="username"
-            placeholder="you@xeniam.internal"
+            placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2.5 text-white placeholder:text-slate-500 focus:border-sky-400 focus:outline-none"

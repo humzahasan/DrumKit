@@ -1,4 +1,4 @@
-# Xeniam Field Check-In
+# PinCheck
 
 A minimal PWA that proves salesmen physically reached each outlet. No live tracking, no native app — installable from Chrome on Android via "Add to Home Screen."
 
@@ -8,11 +8,12 @@ React + Vite + `vite-plugin-pwa`, Supabase (Postgres + Auth + Storage), Leaflet 
 
 1. **Create a Supabase project** (free tier is enough).
 2. **Run the migration** in `supabase/migrations/0001_init.sql` against it (via the Supabase SQL editor, or `supabase db push` with the CLI). It creates the three tables, the haversine distance trigger, RLS policies, and the two storage buckets (`visit-photos`, `outlet-photos`).
-3. **Create accounts.** Auth is email+password, created by the admin (e.g. `ramesh@xeniam.internal`) — no OTP, no self-signup. After creating a user in Supabase Auth, insert a matching row into `profiles` with their `role` (`admin` or `salesman`).
+3. **Create accounts.** Auth is email+password, created by the admin (e.g. `ramesh@client.internal`) — no OTP, no self-signup. After creating a user in Supabase Auth, insert a matching row into `profiles` with their `role` (`admin` or `salesman`).
 4. **Copy `.env.example` to `.env`** and fill in your project's URL and anon key:
    ```
    VITE_SUPABASE_URL=https://your-project.supabase.co
    VITE_SUPABASE_ANON_KEY=your-anon-key
+   VITE_ORG_NAME=                # optional, see "Reselling to multiple clients"
    ```
 5. Install and run:
    ```
@@ -27,6 +28,18 @@ npm run build
 ```
 
 Outputs a static `dist/` — deploy it to Vercel or Netlify's free tier. The service worker and manifest are generated automatically by `vite-plugin-pwa`.
+
+## Reselling to multiple clients
+
+This is **not multi-tenant** — each client gets their own Supabase project and their own deploy of this same codebase. That means:
+
+- Zero risk of one client's data leaking into another's (no shared database, no RLS policy to get wrong across tenants).
+- Each client gets their own free-tier quota (1GB storage, auth limits) instead of all clients sharing one project's quota.
+- Onboarding a new client is: create a Supabase project, run the migration, create their accounts, set their `.env` (including `VITE_ORG_NAME` with their business name), deploy.
+
+The only per-client customization built in is `VITE_ORG_NAME` — it shows on the login screen, the salesman header, and becomes the PWA's home-screen install label (`<name> · PinCheck`). Everything else (schema, RLS, UI) is identical across clients, so a fix or feature only needs to be built once and redeployed per client.
+
+If this later needs to become a true single-deployment multi-tenant SaaS (self-serve signup, one shared database), that's a bigger lift: add an `org_id` to `profiles`/`outlets`/`visits` and extend every RLS policy to check it, plus build self-serve onboarding instead of manual account creation.
 
 ## What's here
 
@@ -47,4 +60,4 @@ Browser GPS can be spoofed by fake-GPS apps, and a PWA can't detect mock locatio
 
 ## Deliberately excluded
 
-Live/background tracking, beat plan enforcement, order booking, conveyance claims, push notifications. See the spec for why.
+Live/background tracking, beat plan enforcement, order booking, conveyance claims, push notifications. See `docs/spec.md` for why.

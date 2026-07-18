@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
+import { ORG_NAME } from '../lib/branding'
 
 const tabs = [
   { to: '/', label: 'Check-In', end: true },
@@ -14,7 +15,7 @@ export default function SalesmanLayout() {
       <header className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-3">
         <div>
           <p className="text-sm font-semibold text-slate-900">{profile?.name}</p>
-          <p className="text-xs text-slate-500">Xeniam Field Check-In</p>
+          <p className="text-xs text-slate-500">{ORG_NAME}</p>
         </div>
         <button onClick={() => signOut()} className="text-sm text-slate-500 underline">
           Sign out
